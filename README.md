@@ -2,7 +2,9 @@
 
 从一块陨石碎片出发，靠引力收集天体，避开更强的对手，逐步演化成宇宙网。
 
-[下载单文件游戏](https://github.com/roy19940327-source/cosmic-merge/raw/refs/heads/main/index.html) · 保存为 `index.html`，用浏览器打开即可离线游玩。
+**[在线试玩](https://roy19940327-source.github.io/cosmic-merge/)**　·　[下载单文件游戏](https://github.com/roy19940327-source/cosmic-merge/raw/refs/heads/main/index.html)
+
+手机和电脑都可以直接打开试玩链接。离线游玩时，将下载的文件保存为 `index.html`，用浏览器打开即可。
 
 ![星尘吞噬者首页，地球与陨石漂浮在星空中，下方是演化中的各级天体](cover.jpg)
 
