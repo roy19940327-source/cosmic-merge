@@ -16,6 +16,7 @@ button:disabled{cursor:wait;opacity:.55}
 h1,h2,h3,p{margin:0}
 svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.65;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
 #nearSky,#space,#game{position:fixed;inset:0;display:block;touch-action:none;width:100%;height:100%}
+#game{-webkit-touch-callout:none}
 #space,#nearSky{pointer-events:none}
 #nearSky{opacity:.69}
 #space.flying{transition:opacity 1.25s linear}
@@ -81,6 +82,16 @@ h1{font-size:clamp(54px,min(7.45vw,12.7vh),132px);font-weight:850;letter-spacing
 .legend i{height:3px;width:3px;background:#7f95b3;border-radius:50%}
 #toast{position:absolute;width:max-content;max-width:96%;left:50%;bottom:max(11%,60px);transform:translate(-50%,10px);opacity:0;transition:.2s;border-radius:30px;line-height:1.5;background:#071326ee;padding:9px 18px;border:1px solid var(--line);font-size:14px;text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,0)}
+#touchView{position:absolute;left:max(12px,env(safe-area-inset-left));top:calc(var(--top) + 82px);width:clamp(96px,min(29vw,28vh),116px);aspect-ratio:1;overflow:hidden;pointer-events:none;contain:strict;background:#071121;border:1px solid #8cdefc99;border-radius:16px;box-shadow:0 3px 12px #0005}
+#touchView.right{left:auto;right:max(12px,env(safe-area-inset-right))}
+#touchView.low{top:auto;bottom:calc(var(--bottom) + 36px)}
+#touchView canvas{display:block;width:100%;height:100%}
+#touchView span{position:absolute;top:0;left:0;display:flex;align-items:center;gap:3px;background:#0c243beb;padding:3px 8px 3px 7px;border-radius:0 0 10px 0;font-size:10px;letter-spacing:.06em;color:#abeaff}
+#touchView svg{width:11px;height:11px;stroke-width:2}
+@media(max-height:540px) and (orientation:landscape){
+  #touchView{top:calc(var(--top) + 56px)}
+  #touchView.low{bottom:max(10px,env(safe-area-inset-bottom))}
+}
 .shade{position:fixed;inset:0;display:grid;place-items:center;padding:14px;background:#01050dbc;backdrop-filter:blur(8px)}
 .panel{border:1px solid #b2daff38;border-radius:24px;background:linear-gradient(130deg,#12223bf7,#080f20fa 72%);box-shadow:0 32px 94px #0009;max-height:100%;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#395069 transparent}
 #overlay .panel{width:min(440px,100%);text-align:center;padding:32px}
@@ -346,7 +357,7 @@ summary{cursor:pointer}
 </defs></svg>
 <canvas id="nearSky" aria-hidden="true"></canvas>
 <canvas id="space" aria-hidden="true"></canvas>
-<canvas id="game" aria-label="星尘吞噬者，自由移动躲避高阶天体"></canvas>
+<canvas id="game" aria-label="星尘吞噬者，在任意空白处滑动，控制星体躲避高阶天体"></canvas>
 <section id="home">
   <header class="home-top"><div class="brand"><svg><use href="#orbit"/></svg>COSMIC MERGE</div>
     <div class="home-tools">
@@ -384,6 +395,10 @@ summary{cursor:pointer}
   <div class="bottom"><div class="pill"><canvas id="shardIcon" width="90" height="90"></canvas><span id="shardText"></span></div>
     <div class="legend">浅蓝光晕标记自己<i></i>波纹显示引力范围<i></i>避开高阶天体</div></div>
   <div id="toast" role="status"></div>
+  <div id="touchView" hidden aria-hidden="true">
+    <canvas id="touchScene" width="192" height="192"></canvas>
+    <span><svg viewBox="0 0 24 24"><path d="M3 9V4H8M16 4H21V9M21 15V20H16M8 20H3V15"/><circle cx="12" cy="12" r="3"/></svg>本体</span>
+  </div>
 </section>
 <div id="overlay" class="shade" hidden>
   <section class="panel" role="dialog" aria-modal="true" aria-labelledby="cardTitle" aria-describedby="cardText">
@@ -406,7 +421,7 @@ summary{cursor:pointer}
     </div>
     <div>
     <h3>飞行与演化</h3>
-    <div class="guide-row"><canvas id="howRock" width="144" height="144"></canvas><div><b>靠近目标，用引力牵引</b><p>拖动手指、移动鼠标或使用方向键、WASD。浅蓝光晕标出你的位置。波纹从身边开始，随质量增长逐渐扩大。同级和低阶天体碰到波纹外沿就会受到牵引，撞上高阶天体会爆裂。</p></div></div>
+    <div class="guide-row"><canvas id="howRock" width="144" height="144"></canvas><div><b>靠近目标，用引力牵引</b><p><strong>在星体下方或侧边滑动，松手即停。</strong>换个位置继续滑，星体会从原处移动。手指靠近本体时，屏幕一角会显示周围情况。电脑可用鼠标、方向键或 WASD。</p><p>浅蓝光晕标出本体。波纹随质量增长而扩大，能牵引同级和低阶天体。撞上高阶天体会爆裂。</p></div></div>
     <div class="guide-row"><canvas id="howPlanet" width="144" height="144"></canvas><div><b>质量越大，引力越强、范围越广</b><p>吞噬 50 块陨石碎片升为卫星，再吞噬 50 颗卫星或 2,500 块陨石碎片升为行星。不同等级可混合累计，超出部分保留。每升一阶，引力增加 0.50 倍初始值。</p></div></div>
     <div class="guide-row"><canvas id="howGem" width="144" height="144"></canvas><div><b>接住彩色晶体，改变演化路线</b><p>彩色晶体不受引力影响，需要主动接取，每局限一枚。超过分支起点后，对应晶体就不再出现。</p></div></div>
     <p class="sky-tip"><strong>暂停与继续</strong>　点右上角「暂停」，再点「继续游戏」即可原地继续。键盘可按 P、空格或 Esc 切换。暂停后可分别调节背景音乐和环境音，点喇叭或按 M 可静音。</p>
@@ -1132,7 +1147,8 @@ function setupGraphics(){
 }
 let coverX=0,coverY=0,coverRadius=0;
 let player,orbs=[],sparks=[],drop=null,elapsed=0,eaten=0,spawnIn=0,dustIn=0,dropIn=0,lastDrop='',outcome=null;
-let aim=null,keys=new Set(),flash=0,toastUntil=0,movingPointer=null;
+let aim=null,keys=new Set(),flash=0,toastUntil=0,movingPointer=null,touchDrag=null;
+const touchScreen=matchMedia('(pointer: coarse)');
 const tall=()=>(W<=720&&H>=540)||W/H<=.8;
 const bodyScale=()=>clamp(Math.min(W/520,H/615),.64,1);
 const bodyRadius=(level,own=false)=>.9*bodyScale()*(own?17+level*2.1:20+level*2.26);
@@ -1381,7 +1397,7 @@ function resize(){
       o.vy*=drift;o.pullX*=pullScale;o.pullY*=pullScale;
     }
     if(drop){drop.x*=W/oldW;drop.y*=H/oldH;drop.speed=clamp(H*.195,88,240)}
-    aim=null;
+    clearInput();
     if(mode==='pause')showMassBreakdown();
   }
   // Keep coordinates and hit testing current during mobile browser chrome
@@ -1553,7 +1569,7 @@ let saved=readSave(),queued=null;
 function init(s){
   const state=s?.player;
   player={level:state?.level||0,xp:state?.xp??0n,path:routeOf(state?.route),
-    variant:savedVariant(state),x:W*.5,y:H*.76,r:0};
+    variant:savedVariant(state),x:W*.5,y:H*(touchScreen.matches ? .68 : .76),r:0};
   updateGrowth();
   elapsed=s?.elapsed||0;eaten=s?.absorbCount||0;
   drop=null;dropIn=s?.dropIn??rand(4.5,7);lastDrop=s?.lastDrop||'';queued=routeOf(s?.queued);
@@ -1639,7 +1655,7 @@ function replenishDust(dt,live,visible){
   dustIn=spawn(undefined,0)?period*rand(.8,1.15):.07;
 }
 function seedOrbs(){
-  const first=createOrb(player.level,player.x,H*.56,player.level?player.variant:nextRock(),player.level?1:1.05);
+  const first=createOrb(player.level,player.x,player.y-H*.2,player.level?player.variant:nextRock(),player.level?1:1.05);
   first.vx=0;orbs.push(first);
   spawn(H*.27,player.level+1,0);
   if(player.level<rankOf.planet)spawn(H*.12,rankOf.planet,1);
@@ -1893,6 +1909,37 @@ function update(dt){
 }
 const hud=$('hud'),foreground=[];
 let nearTop=false,nearBottom=false;
+// Only copy a small crop while the finger covers the player. The inset has no
+// input handlers or physics of its own and never includes the HUD or itself.
+const touchView=$('touchView'),touchScene=$('touchScene'),inset=touchScene.getContext('2d');
+function drawTouchView(){
+  const {x,y}=player,margin=playerMargin();
+  const dx=touchDrag.x-x,dy=touchDrag.y-y;
+  const reach=margin+touchDrag.pad+(touchView.hidden?0:12);
+  if(dx*dx+dy*dy<=reach*reach){
+    touchDrag.lastCover=elapsed;
+  }else if(touchView.hidden||elapsed-touchDrag.lastCover>.18){
+    // Briefly bridge any gap while a quick swipe outruns the player.
+    if(!touchView.hidden)touchView.hidden=true;
+    return;
+  }
+  // Keep the view on one side during lateral dodges. Only relocate it
+  // when a vertical crossing puts the player near the current end.
+  const low=touchView.classList.contains('low');
+  if(touchView.hidden||(low?y>H*.60:y<H*.42)){
+    touchView.classList.toggle('right',x<W*.5);
+    touchView.classList.toggle('low',y<H*.5);
+  }else if(H<480&&Math.abs(x-W*.5)>W*.21){
+    touchView.classList.toggle('right',x<W*.5);
+  }
+  if(touchView.hidden)touchView.hidden=false;
+  const half=Math.max(35,margin*1.55),size=touchScene.width;
+  inset.fillStyle='#050c18';inset.fillRect(0,0,size,size);
+  inset.fillStyle='#13253e';
+  const scale=size/(half*2);
+  inset.fillRect((half-x)*scale,(half-y)*scale,W*scale,H*scale);
+  inset.drawImage(canvas,(x-half)*viewX,(y-half)*viewY,2*half*viewX,2*half*viewY,0,0,size,size);
+}
 function drawGame(){
   if(hudDirty)updateUI();
   if(!outcome)drawGravityField();
@@ -1914,6 +1961,7 @@ function drawGame(){
   if(!outcome||outcome.win){
     objectSprite(ctx,formAt(level,player.path),player.variant,x,y,r*(1+.13*flash/.24),clock*.28,true);
   }
+  if(touchDrag)drawTouchView();
   if(!sparks.length&&!outcome)return;
   ctx.save();
   const dots=detailLevel>0||sparks.length>65;
@@ -1962,7 +2010,15 @@ function frame(now){
   }
   frameRequest=requestAnimationFrame(frame);
 }
-function clearInput(){keys.clear();aim=null;movingPointer=null}
+function releaseControl(){
+  const id=movingPointer;
+  movingPointer=null;
+  if(touchDrag){
+    touchDrag=null;aim=null;touchView.hidden=true;
+  }
+  if(id!==null&&canvas.hasPointerCapture(id))canvas.releasePointerCapture(id);
+}
+function clearInput(){keys.clear();aim=null;releaseControl()}
 function hidePanels(keepMusic=false){
   sound.close();sound.stop(keepMusic);
   $('guide').hidden=$('overlay').hidden=$('atlas').hidden=true;
@@ -1979,7 +2035,7 @@ function showHome(){
   $('startText').textContent=$('guidePlay').textContent=label;
   $('fresh').hidden=!saved;
   $('hint').textContent=saved?'已保存 · '+formAt(saved.player.level,routeOf(saved.player.route)).name+' · '+timeString(saved.elapsed):
-    '自由移动，吞噬同级与低阶天体';
+    touchScreen.matches?'在星体下方滑动，松手即停':'自由移动，吞噬同级与低阶天体';
   const active=saved?.player.level||0;
   Array.from($('strip').children).forEach((el,i)=>{
     el.classList.toggle('current',active===i);
@@ -2007,7 +2063,6 @@ function pause(automatic=false){
   if(!canControl())return;
   mode='pause';sound.stop();
   if(!automatic)sound.play('tap',.56,.85);
-  if(movingPointer!==null&&canvas.hasPointerCapture(movingPointer))canvas.releasePointerCapture(movingPointer);
   clearInput();save();
   const form=formAt(player.level,player.path);
   portrait($('cardImage'),form,player.variant);
@@ -2179,6 +2234,18 @@ function pointAt(e){
   aim.x=clamp(e.clientX,0,W);
   aim.y=clamp(e.clientY,0,H);
 }
+function dragBy(e){
+  const dx=e.clientX-touchDrag.x,dy=e.clientY-touchDrag.y;
+  touchDrag.x=e.clientX;touchDrag.y=e.clientY;
+  // Relative motion in CSS pixels. Reversing a fast swipe cancels the
+  // unfinished part instead of sending the player farther into a hazard.
+  if(dx*(aim.x-player.x)+dy*(aim.y-player.y)<0){
+    aim.x=player.x;aim.y=player.y;
+  }
+  const m=playerMargin(),mx=Math.min(W*.5,m),my=Math.min(H*.5,m);
+  aim.x=clamp(aim.x+dx,mx,W-mx);
+  aim.y=clamp(aim.y+dy,my,H-my);
+}
 const motionKeys=new Set(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyA','KeyD','KeyW','KeyS']);
 function setupControls(){
   $('startBtn').onclick=$('guidePlay').onclick=()=>start();
@@ -2193,14 +2260,23 @@ function setupControls(){
   $('atlas').onclick=e=>{if(e.target===$('atlas'))closeBook()};
   $('guide').onclick=e=>{if(e.target===$('guide'))closeGuide()};
   canvas.addEventListener('pointerdown',e=>{
-    if(!canControl()||!e.isPrimary)return;
-    movingPointer=e.pointerId;pointAt(e);
+    if(!canControl()||!e.isPrimary||movingPointer!==null)return;
+    movingPointer=e.pointerId;
+    if(e.pointerType==='touch'){
+      touchDrag={x:e.clientX,y:e.clientY,pad:clamp(Math.max(e.width,e.height)*.5+18,36,56),lastCover:-1};
+      aim={x:player.x,y:player.y};
+    }else pointAt(e);
     canvas.setPointerCapture(e.pointerId);
   });
   canvas.addEventListener('pointermove',e=>{
-    if(canControl()&&(e.pointerType==='mouse'||e.pointerId===movingPointer))pointAt(e);
+    if(!canControl())return;
+    if(touchDrag){
+      if(e.pointerId===movingPointer)dragBy(e);
+    }else if(e.pointerType==='mouse'||e.pointerId===movingPointer)pointAt(e);
   });
-  canvas.addEventListener('pointerup',e=>{if(e.pointerId===movingPointer)movingPointer=null});
+  for(const event of ['pointerup','lostpointercapture']){
+    canvas.addEventListener(event,e=>{if(e.pointerId===movingPointer)releaseControl()});
+  }
   canvas.addEventListener('pointercancel',e=>{if(e.pointerId===movingPointer)clearInput()});
   addEventListener('keydown',e=>{
     if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
@@ -2228,7 +2304,7 @@ function setupControls(){
       return;
     }
     if(canControl()&&motionKeys.has(e.code)){
-      e.preventDefault();keys.add(e.code);aim=null;
+      e.preventDefault();releaseControl();keys.add(e.code);aim=null;
     }
   });
   addEventListener('keyup',e=>keys.delete(e.code));
