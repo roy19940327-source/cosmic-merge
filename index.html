@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#040811">
+<meta name="author" content="roy19940327-source">
+<meta name="copyright" content="© 2026 roy19940327-source · 保留所有未明确授予的权利">
 <title>星尘吞噬者 · Cosmic Merge</title>
 <style>
 :root{color-scheme:dark;--ice:#93ebff;--mute:#afbed4;--line:#bad9ff36;--pad:clamp(20px,5.3vw,100px);--top:max(24px,env(safe-area-inset-top));--bottom:max(22px,env(safe-area-inset-bottom))}
@@ -38,7 +40,14 @@ h1{font-size:clamp(54px,min(7.45vw,12.7vh),132px);font-weight:850;letter-spacing
 .under{margin-top:21px;color:#b7c8df;font-size:13px;letter-spacing:.045em;display:flex;align-items:center;gap:10px}
 .under svg{height:17px;width:17px}
 #fresh{color:#d3eaff;text-decoration:underline;text-underline-offset:5px}
-.strip{justify-content:space-between;position:absolute;left:var(--pad);right:var(--pad);bottom:calc(var(--bottom) + 2.6vh);gap:0}
+.strip{justify-content:space-between;position:absolute;left:var(--pad);right:var(--pad);bottom:max(calc(var(--bottom) + 2.6vh),calc(37px + env(safe-area-inset-bottom)));gap:0}
+.copyright{position:absolute;bottom:env(safe-area-inset-bottom);left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11px;line-height:30px;color:#a4b6cd;letter-spacing:.025em;text-shadow:0 1px 4px #030912}
+.copyright a{display:inline-block;pointer-events:auto;color:inherit;text-decoration:none}
+.copyright a:hover,.copyright a:focus-visible{color:var(--ice);text-decoration:underline;text-underline-offset:3px}
+#rights{border-top:1px solid var(--line);padding-top:10px;font-size:12px;overflow-wrap:anywhere}
+#rights summary{color:#c2d4e9}
+#rights p{margin-top:6px}
+#rights a{color:var(--ice);text-underline-offset:3px}
 .stop{display:grid;place-items:center;gap:10px;position:relative;font-size:clamp(11px,1vw,15px);text-shadow:0 1px 7px #030912;color:#c8d5e9;flex:1}
 .stop canvas{display:block;width:clamp(40px,min(5vw,8.5vh),88px);aspect-ratio:1}
 .stop:not(:last-child):after{content:"";position:absolute;left:84%;width:32%;height:1px;top:35%;background:#ccdfff42}
@@ -233,7 +242,7 @@ summary{cursor:pointer}
   .btn{padding:0 16px;gap:8px;font-size:15px;min-height:49px}
   .primary{min-width:145px}
   .under{justify-content:center;font-size:12px;margin-top:13px}
-  .strip{bottom:calc(var(--bottom) + 1.2vh);left:4vw;right:4vw}
+  .strip{bottom:calc(36px + env(safe-area-inset-bottom));left:4vw;right:4vw}
   .stop{font-size:11px;gap:5px}.stop canvas{width:min(12vw,7vh)}
   .stop:nth-child(n+6){display:none}.stop:nth-child(5):after{display:none}
   .toolbar{padding:var(--top) 14px 20px;display:grid;grid-template-columns:1fr auto auto;gap:8px 12px}
@@ -375,6 +384,7 @@ summary{cursor:pointer}
     <div class="under"><svg><use href="#move"/></svg><span id="hint">自由移动，吞噬同级与低阶天体</span><button id="fresh" hidden>重新开始</button></div>
   </div>
   <nav class="strip" id="strip" aria-label="查看天体形态"></nav>
+  <footer class="copyright"><a href="https://github.com/roy19940327-source/cosmic-merge/blob/main/LICENSE.md" target="_blank" rel="noopener noreferrer" aria-label="在 GitHub 查看《星尘吞噬者》版权说明，另开窗口">© 2026 roy19940327-source · 版权说明</a></footer>
 </section>
 <section id="hud" hidden>
   <div class="toolbar">
@@ -428,6 +438,13 @@ summary{cursor:pointer}
     <p>随着进化，星云渐渐远去，星光从前方散开。偶尔划过的流星和流星雨属于背景，可以安全穿过。</p>
     </div></div>
     <div class="guide-footer"><div class="guide-actions"><button class="btn primary" id="guidePlay">开始聚合</button><button class="btn" id="guideBook">演化图谱</button></div></div>
+    <details id="rights">
+      <summary>著作权与使用说明</summary>
+      <p>© 2026 roy19940327-source · 保留所有未明确授予的权利。</p>
+      <p>欢迎个人试玩、分享链接或将完整未修改的游戏文件免费分享给朋友。请保留署名、版权声明和素材来源。</p>
+      <p>另行公开部署、发布改编版或商业使用受保护的内容，请先取得相应许可。法律和 GitHub 服务条款允许的使用不受影响。</p>
+      <p>第三方素材按各自适用的条款使用，公有领域素材不受本声明限制。影像来源详见「演化图谱」底部。<a href="https://github.com/roy19940327-source/cosmic-merge/blob/main/LICENSE.md" target="_blank" rel="noopener noreferrer">查看完整声明与授权联系方式</a></p>
+    </details>
   </section>
 </div>
 <div class="shade" id="atlas" hidden>
